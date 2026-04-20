@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Customer Dashboard</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: #0f172a;
+      color: white;
+      text-align: center;
+    }
+
+    table {
+      margin: 20px auto;
+      border-collapse: collapse;
+      width: 80%;
+      background: #1e293b;
+    }
+
+    th, td {
+      padding: 12px;
+      border: 1px solid #334155;
+    }
+
+    th {
+      background: #334155;
+    }
+
+    button {
+      padding: 10px 20px;
+      background: #22c55e;
+      border: none;
+      color: white;
+      cursor: pointer;
+      margin-top: 20px;
+      border-radius: 5px;
+    }
+
+    button:hover {
+      background: #16a34a;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h2>📊 Customer Data</h2>
+  <button onclick="loadData()">Load Data</button>
+
+  <table id="table">
+    <thead>
+      <tr>
+        <th>Device No</th>
+        <th>Username</th>
+        <th>Gmail</th>
+        <th>Password</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <!-- Supabase CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    // ✅ Supabase client (ONLY ONCE)
+    const supabaseClient = window.supabase.createClient(
+      "https://ezpqjluqcunnywnivlsi.supabase.co",
+      "sb_publishable_rIyt-SYHmRADwzOUCzvJiQ_CY2cQ39l"
+    );
+
+    // ✅ Load data function
+    async function loadData() {
+      const { data, error } = await supabaseClient
+       .from("Costumer")  // ⚠️ table name lowercase
+        .select("*");
+
+      console.log("DATA:", data);
+      console.log("ERROR:", error);
+
+      const tbody = document.querySelector("#table tbody");
+      tbody.innerHTML = "";
+
+      if (error) {
+        alert("Error: " + error.message);
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4">No Data Found</td></tr>`;
+        return;
+      }
+
+      data.forEach(row => {
+        const tr = document.createElement("tr");
+
+      tr.innerHTML = `
+  <td>${row.Device_No || "N/A"}</td>
+  <td>${row.Username || "N/A"}</td>
+  <td>${row.Gmail || "N/A"}</td>
+  <td>${row.Password || "N/A"}</td>
+`;
+
+        tbody.appendChild(tr);
+      });
+    }
+  </script>
+
+</body>
+</html>
